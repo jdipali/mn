@@ -1,0 +1,56 @@
+congifuration pc0. pc1, router, server
+
+: Secure access to Router0 via SSH 
+Router>enable
+Router#configure terminal 
+Router(config)#hostname R1
+R1(config)#ip domain-name ismileacademy.com 
+R1(config)#crypto key generate rsa
+How many bits in the modulus [512]: 2048 
+R1(config)#ip ssh version 2
+R1(config)#ip ssh time-out 60 
+R1(config)#ip ssh authentication-retries 2
+R1(config)#username admin privilege 15 secret smilehp 
+R1(config)#line vty 0 4
+R1(config-line)#transport input ssh 
+R1(config-line)#login local 
+R1(config-line)#exit
+
+Restrict Access to Router using access control list 
+R1(config)#access-list 10 permit 192.168.1.2 
+R1(config)#access-list 10 deny any
+R1(config)#line vty 0 4
+R1(config-line)#access-class 10 in 
+R1(config-line)#exit 
+R1(config)#interface gigabitEthernet 0/0 
+R1(config-if)#ip access-group 10 in 
+R1(config-if)#exit
+
+Disable unused services in the Server. 
+R1(config)#ip access-list extended smile
+R1(config-ext-nacl)#permit icmp host 192.168.1.2 host 192.168.2.2
+R1(config-ext-nacl)#permit tcp host 192.168.1.2 host 192.168.2.2 eq 21
+R1(config-ext-nacl)#permit tcp host 192.168.1.2 host 192.168.2.2 eq 22 
+R1(config-ext-nacl)#deny ip any host 192.168.2.2
+R1(config-ext-nacl)#exit 
+R1(config)#interface gigabitEthernet 0/1 
+R1(config-if)#ip access-group smile out 
+R1(config-if)#exit
+
+Configure Banner messages 
+R1(config)#banner motd b
+R1(config)#banner login b
+
+op
+Ping Server from PC0 
+ping 192.168.2.2  
+C:\> ssh -1 admin 192.168.1.1
+enter password
+C:\>ftp 192.168.2.2
+
+Ping Server from PC1 
+ping 192.168.1.1
+C:\> ssh -1 admin 192.168.1.1
+enter password
+C:\>ftp 192.168.1.1
+

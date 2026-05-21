@@ -1,0 +1,35 @@
+Switch>enable
+Switch#configure terminal 
+Switch(config)#vlan 10 
+Switch(config-vlan)#name MSC 
+Switch(config-vlan)#exit 
+Switch(config)#vlan 20 
+Switch(config-vlan)#name IT 
+Switch(config-vlan)#exit
+Switch(config)#interface fastEthernet 0/1 
+Switch(config-if)#switchport mode access 
+Switch(config-if)#switchport access vlan 10 
+Switch(config-if)#exit 
+Switch(config)#interface fastEthernet 0/2 
+Switch(config-if)#switchport mode access 
+Switch(config-if)#switchport access vlan 20 
+Switch(config-if)#exit 
+Switch(config)#interface vlan10
+Switch(config-if)#ip address 192.168.1.1 255.255.255.0 
+Switch(config-if)#no shutdown
+Switch(config-if)#exit 
+Switch(config)#interface vlan20
+Switch(config-if)#ip address 192.168.2.1 255.255.255.0 
+Switch(config-if)#no shutdown
+Switch(config-if)#exit 
+Switch(config)#exit
+Switch#show ip interface brief 
+Switch#configure terminal 
+Switch(config)#ip routing 
+Switch(config)#exit
+
+Output for show ip interface brief
+o/p
+PC0 - ping 192.168.2.2
+PC1 - ping 192.168.1.2
+

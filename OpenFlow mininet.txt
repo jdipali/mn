@@ -1,0 +1,49 @@
+•	Click Right Ctrl button for mouse and keyboard
+•	Keep the virtual machine ON the entire time during practical
+
+Step 1:
+Go to file-> Import Appliance -> mininet ovf file -> open
+
+Step 2:
+Enter ‘mininet’ as login and password
+
+Step 3:
+Go to setting option in virtualbox -> go to network -> tick the cable connected port
+
+Step 4:
+Click on Port forwarding -> click on new -> Name: ssh
+Host port: 2223
+Guest Port: 22 Click on OK
+
+Step 5:
+Open CMD in your windows
+> ssh mininet@localhost -p 2223 Enter password ‘mininet’ mininet@mininet-vm:~$ cd mininet
+ 
+
+Step 6:
+mininet@mininet-vm:~/mininet$ sudo mn --topo single, 3 --mac --switch ovsk --controller remote
+mininet@mininet-vm:~/mininet$ exit
+
+Step 7:
+Open new cmd with existing cmd
+> ssh mininet@localhost -p 2223 Enter password ‘mininet’ mininet@mininet-vm: cd pox
+mininet@mininet-vm:~/pox$ ./pox.py forwarding.l2_learning
+
+Step 8:
+Go to previous cmd
+mininet@mininet-vm:~/mininet$ sudo mn --topo single,3 --mac --switch ovsk --controller remote
+
+Step 9:
+mininet> pingall
+
+Output:
+Step 10:
+mininet> h1 iperf -s & mininet> h2 iperf -c h1
+
+Output:
+ 
+
+Step 11:
+mininet> sh ovs-ofctl dump-flows s1
+
+Output:

@@ -1,0 +1,30 @@
+)#interface fastEthernet 0/0
+R1(config-if)#ip address 10.0.0.1 255.255.255.0 
+R1(config-if)#no shutdown
+R1(config-if)#exit 
+R1(config)#router rip 
+R1(config-router)#version 2
+R1(config-router)#network 10.0.0.0 
+R1(config-router)#exit 
+R1(config)#ip sla 1
+R1(config-ip-sla)#icmp-echo 10.0.1.2
+R1(config-ip-sla-echo)#timeout 5000
+R1(config-ip-sla-echo)#frequency 5 
+R1(config-ip-sla-echo)#exit
+R1(config)#ip sla schedule 1 life forever start-time now 
+R1(config)#track 1 ip sla 1 reachability
+R1(config-track)#exit
+R1(config)#ip route 0.0.0.0 0.0.0.0 10.0.0.2 track 1
+R1(config)#ip route 0.0.0.0 0.0.0.0 10.0.1.2 10 
+R1(config)#exit
+
+
+same for r2 and r3 no sla involve
+to check op
+
+r1# show ip route
+r1# show track
+r1# show ip sla statistics
+r1 ping 10.0.0.2
+
+

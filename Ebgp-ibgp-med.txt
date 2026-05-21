@@ -1,0 +1,56 @@
+R1#configure terminal 
+R1(config)#interface fastEthernet 0/0
+R1(config-if)#ip address 12.0.0.1 255.255.255.0 
+R1(config-if)#no shutdown
+R1(config-if)#exit 
+R1(config)#interface fastEthernet 1/0
+R1(config-if)#ip address 13.0.0.1 255.255.255.0 
+R1(config-if)#no shutdown
+R1(config-if)#exit
+
+Set IBGP and EBGP on each other
+Configuring Router R1:
+
+R1(config)#router bgp 100
+R1(config-router)#neighbor 13.0.0.3 remote-as 100
+R1(config-router)#neighbor 13.0.0.3 update-source fastEthernet 1/0 
+R1(config-router)#network 12.0.0.0 mask 255.255.255.0
+R1(config-router)#neighbor 12.0.0.2 remote-as 200
+R1(config-router)#network 13.0.0.0 mask 255.255.255.0 
+R1(config-router)#exit
+R1(config)#router bgp 100
+
+same for r2,r3 ,r4  and their negbor connectionws
+
+R2(config)#router bgp 200
+R2(config-router)#neighbor 24.0.0.4 remote-as 200
+R2(config-router)#neighbor 24.0.0.4 update-source fastEthernet 1/0 
+R2(config-router)#network 12.0.0.0 mask 255.255.255.0
+R2(config-router)#neighbor 12.0.0.1 remote-as 100
+R2(config-router)#network 24.0.0.0 mask 255.255.255.0 
+R2(config-router)#exit
+R2(config)#router bgp 100 (MED)
+
+R3(config)#router bgp 100
+R3(config-router)#neighbor 13.0.0.1 remote-as 100
+R3(config-router)#neighbor 13.0.0.1 update-source fastEthernet 1/0 R3(config-router)#network 34.0.0.0 mask 255.255.255.0
+R3(config-router)#neighbor 34.0.0.2 remote-as 200
+R3(config-router)#network 13.0.0.0 mask 255.255.255.0 R3(config-router)#exit
+
+R4(config)#router bgp 200
+R4(config-router)#neighbor 24.0.0.1 remote-as 100
+R4(config-router)#neighbor 24.0.0.1 update-source fastEthernet 1/0 R4(config-router)#network 34.0.0.0 mask 255.255.255.0
+R4(config-router)#neighbor 34.0.0.3 remote-as 100
+R4(config-router)#network 24.0.0.0 mask 255.255.255.0 R4(config-router)#exit
+
+op
+R1#ping 12.0.0.2
+R1#ping 13.0.0.3
+R1#ping 24.0.0.4
+R1#ping 34.0.0.4
+R1#show ip bgp summary 
+R1#show ip route 
+R1#show ip bgp 
+R1#show ip bgp neighbor
+
+

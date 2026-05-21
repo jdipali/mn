@@ -1,0 +1,83 @@
+DLS1#configure terminal 
+DLS1(config)#interface vlan 99
+DLS1(config-if)#ip address 172.16.99.1 255.255.255.0 
+DLS1(config-if)#no shutdown
+DLS1(config-if)#exit
+
+S1#configure terminal
+S1(config)#ip default-gateway 172.16.99.1
+
+S2#configure terminal
+S2(config)#ip default-gateway 172.16.99.1
+
+configure pc0 and pc1
+
+DLS1(config)#vlan 666
+DLS1(config-vlan)#name MSC DLS1(config-vlan)#exit 
+DLS1(config)#interface range f0/7-10
+DLS1(config-if-range)#switchport trunk encapsulation dot1q 
+DLS1(config-if-range)#switchport trunk native vlan 666 
+DLS1(config-if-range)#switchport mode trunk
+DLS1(config-if-range)#exit DLS1(config)#interface range f0/7-8
+DLS1(config-if-range)#channel-group 1 mode active 
+DLS1(config-if-range)#description EtherChannel to S1 
+DLS1(config-if-range)#no shutdown
+DLS1(config-if-range)#exit 
+DLS1(config)#interface range f0/9-10
+DLS1(config-if-range)#channel-group 2 mode active 
+DLS1(config-if-range)#description EtherChannel to S2 
+DLS1(config-if-range)#no shutdown
+DLS1(config-if-range)#exit
+
+S1(config)#interface range fastEthernet 0/11 - 12 
+S1(config-if-range)#switchport mode trunk
+S1(config-if-range)#channel-group 3 mode active 
+S1(config-if-range)#no shutdown
+
+S1(config)#vtp mode client 
+S2(config)#vtp mode client
+
+DLS1(config)#vtp domain SDSM
+DLS1(config)#vtp version 2
+DLS1(config)#vlan 99 DLS1(config-vlan)#name IT 
+DLS1(config-vlan)#vlan 100 DLS1(config-vlan)#name CS 
+DLS1(config-vlan)#vlan 200 DLS1(config-vlan)#name DS 
+DLS1(config-vlan)#exit
+
+S1(config)#interface fastEthernet 0/6 
+S1(config-if)#switchport mode access 
+S1(config-if)#switchport access vlan 100
+S1(config-if)#no shutdown 
+S1(config-if)#exit 
+S2(config)#interface fastEthernet 0/6
+S2(config-if)#switchport mode access 
+S2(config-if)#switchport access vlan 200 
+S2(config-if)#no shutdown
+
+DLS1(config)#interface vlan 100
+DLS1(config-if)#ip address 172.16.100.1 255.255.255.0 
+DLS1(config-if)#exit
+DLS1(config-if)#interface vlan 200
+DLS1(config-if)#ip address 172.16.200.1 255.255.255.0 
+DLS1(config-if)#exit
+DLS1(config)#ip routing
+
+DLS1(config)#vlan 300
+DLS1(config-vlan)#name REMOTE_SPAN 
+DLS1(config-vlan)#remote-span
+
+DLS1#show vlan Verify the output on S1. 
+S1#show vlan
+S1(config)#monitor session 1 source interface Fa0/6
+S1(config)#monitor session 1 destination remote vlan 300 reflector-port Fa0/6
+S1#show monitor
+
+S2(config)#monitor session 10 source remote vlan 300 
+S2(config)#monitor session 10 destination interface Fa0/6
+S2#show monitor
+S2#show interface f0/6
+
+DLS1 #ping 172.16.100.101
+DLS1 #ping 172.16.200.101
+
+
